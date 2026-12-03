@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-03 (TASK-000)
+Last updated: 2026-12-03 (TASK-001)
 
 ## Phase
 
@@ -12,8 +12,9 @@ Phase 0 — Engineering foundation. No application code exists.
 - `AGENTS.md`, `CLAUDE.md` (imports `AGENTS.md`) and
   `engineering/CONSTITUTION.md` populated.
 - `.gitignore` populated for a future React/TypeScript/Vite/Node app on macOS.
-- Empty scaffold directories exist: `engineering/{contracts,decisions,handoffs,
-  metrics,tasks}`, `scripts/{hooks,validation}`, `.github/workflows`,
+- Task, handoff and architecture decision templates are in place.
+- Empty scaffold directories exist: `engineering/{contracts,metrics}`,
+  `scripts/{hooks,validation}`, `.github/workflows`,
   `.claude/{agents,skills}`, `.agents/skills`, `.codex`.
 
 ## Not yet implemented
@@ -26,5 +27,8 @@ Phase 0 — Engineering foundation. No application code exists.
 
 ## Next task
 
-TASK-001 — Draft `engineering/specifications/PRODUCT.md` (problem, users,
-scope, non-goals, privacy stance) for human review and approval.
+[TASK-001 — Task Execution Protocol](tasks/TASK-001.md) awaits independent
+review.
+
+After review, the proposed next task is to draft
+`engineering/specifications/PRODUCT.md` for human review and approval.
