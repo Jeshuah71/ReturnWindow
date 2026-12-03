@@ -1,0 +1,70 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.yarn/*
+!.yarn/releases
+!.yarn/plugins
+
+# Build output
+dist/
+dist-ssr/
+build/
+out/
+*.tsbuildinfo
+.vite/
+.cache/
+.eslintcache
+.stylelintcache
+
+# Test reports and coverage
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+junit*.xml
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Secrets and environment (keep the template)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Local agent settings (shared .claude/, .codex/, .agents/ config stays tracked)
+.claude/settings.local.json
+CLAUDE.local.md
+AGENTS.local.md
+.codex/*.local.*
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.swp
+*.swo
+*~
+
+# Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
