@@ -1,5 +1,7 @@
 # TASK-001 — Task Execution Protocol
 
+Status — Implemented and committed in `f2af77f`. Independent review is unrecorded.
+
 ## Objective
 
 Establish reusable task, handoff and architecture decision records that reduce context needed across Claude Code and Codex sessions.
@@ -42,4 +44,4 @@ From the repository root, resolve each relative Markdown link in the five files.
 
 - Template line counts (task, handoff, decision): 34, 21 and 23. All 10 relative links resolve.
 - Manual review confirmed the requested fields and consistency with the repository instructions. `git diff --check` passed, and the status comparison showed exactly five task changes. The untracked `README.md` predates this task.
-- Independent review pending.
+- No independent review is recorded.

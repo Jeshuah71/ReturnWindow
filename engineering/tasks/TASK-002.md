@@ -1,5 +1,7 @@
 # TASK-002 — Shared Agent Skill
 
+Status — Implemented and committed in `e08771b`. Independent re-review is unrecorded.
+
 ## Objective
 
 Create a reusable `execute-task` skill shared by Claude Code and Codex from one canonical file.
@@ -64,4 +66,5 @@ Metadata, targeted context loading and the canonical `.agents` file with its `.c
 
 ## Review state
 
-Awaiting independent re-review.
+The first independent review and its corrections are recorded above. No
+independent re-review is recorded.

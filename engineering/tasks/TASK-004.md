@@ -1,7 +1,7 @@
 # TASK-004 — Hooks and Permissions
 
 Status — Complete. Implementation and live Stop-hook acceptance are satisfied.
-Repository Git hook activation remains pending separate human approval.
+Committed in `e8c0a08`. The Git hook is active locally.
 
 ## Objective
 
@@ -155,8 +155,10 @@ Evidence (Node.js v26.14.0, Git 2.56.1):
   response automatically displayed `Harness validation failed (advisory)` for
   `AGENTS.md:56` and `missing-runtime-test.md`. Codex completed the response
   without a correction loop.
-- Git pre-commit behavior was exercised in temporary repositories. Activation in
-  ReturnWindow via `core.hooksPath` remains pending separate human approval.
+- Git pre-commit behavior was exercised in temporary repositories.
+- Human-provided terminal evidence in [TASK-005](TASK-005.md) records local
+  activation with `core.hooksPath=scripts/hooks`. [TASK-006](TASK-006.md)
+  verified the setting in the repository-local Git configuration.
 - Documentation closeout ran `node scripts/validation/validate-harness.mjs`
   (`Harness validation passed.`, exit 0) and `git diff --check` (exit 0).
 - Next task is TASK-005.

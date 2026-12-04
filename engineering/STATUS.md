@@ -1,15 +1,15 @@
 # Project Status
 
-Last updated: 2026-12-03 (TASK-005)
+Last updated: 2026-12-03 (TASK-006)
 
 ## Phase
 
-Phase 0 — Engineering foundation. No application code exists.
+Phase 0 — Engineering foundation complete. No application code exists.
 
 ## Verified setup
 
-- Git repository on `main` with foundation commits `57a9f9e` (TASK-000),
-  `f2af77f` (TASK-001) and `e08771b` (TASK-002).
+- Git repository on `main` with six foundation commits from `57a9f9e`
+  (TASK-000) through `bb4afc8` (TASK-005).
 - `AGENTS.md`, `CLAUDE.md` (imports `AGENTS.md`) and
   `engineering/CONSTITUTION.md` populated.
 - `.gitignore` populated for a future React/TypeScript/Vite/Node app on macOS.
@@ -23,14 +23,19 @@ Phase 0 — Engineering foundation. No application code exists.
 - Advisory Stop hooks for Claude Code (`.claude/settings.json`) and Codex
   (`.codex/hooks.json`) and the Git pre-commit hook share
   `scripts/hooks/validate-on-stop.mjs` ([ADR-001](decisions/ADR-001.md), TASK-004).
+- Git pre-commit hook active locally: `core.hooksPath=scripts/hooks` (verified TASK-006).
+- Token usage collector and [metrics guide](metrics/README.md) (TASK-005);
+  [engineering baseline](metrics/BASELINE.md) (TASK-006, token values pending).
+- Root [README](../README.md) documents setup, tasks, hooks and metrics.
 
 ## Review state
 
-- TASK-000 and TASK-001 are committed; no independent review is recorded.
-- TASK-002: first independent review found five issues; corrections applied,
-  awaiting independent re-review.
-- TASK-003: Claude Code independently re-reviewed the corrections and returned
-  **APPROVE**.
+- TASK-000 is the legacy bootstrap at `57a9f9e` with no task record.
+- TASK-001 is implemented and committed in `f2af77f`. No independent review is recorded.
+- TASK-002 is implemented and committed in `e08771b`. The first independent
+  review found five issues that were corrected. No independent re-review is recorded.
+- TASK-003 is complete and committed in `e2c266a`. Claude Code independently
+  re-reviewed the corrections and returned **APPROVE**.
 - TASK-004 is complete. Independent review found no remaining blocking code
   defects and all 28 automated tests passed. Live Stop-hook execution was verified
   in Claude Code and Codex. The human approved ADR-001, including its limitations.
@@ -40,14 +45,16 @@ Phase 0 — Engineering foundation. No application code exists.
   with no blocking defects. The human accepted the minor risk that replayed
   cumulative snapshots with new timestamps may be rejected as decreases. See the
   [task record](tasks/TASK-005.md) and [metrics guide](metrics/README.md).
+- TASK-006 is complete. Independent review returned **PASS** with no acceptance
+  blockers. See the [closeout evidence](tasks/TASK-006.md#independent-approval-and-closeout).
 
 ## Not yet implemented
 
 - Specifications: `PRODUCT.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md` are empty.
 - No CI workflows or subagents.
 - No application code or external dependencies.
-- `README.md` is empty and untracked.
+- Baseline token measurements (pending human-run benchmark captures).
 
 ## Next task
 
-TASK-006 — Final Harness Verification.
+TASK-007 — Product Specification.

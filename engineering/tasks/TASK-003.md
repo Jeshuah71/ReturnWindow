@@ -1,5 +1,8 @@
 # TASK-003 — Deterministic Validation Infrastructure
 
+Status — Complete. Claude Code independently approved the corrections.
+Committed in `e2c266a`.
+
 ## Objective
 
 Replace repeated manual infrastructure checks with a read-only, dependency-free Node.js validator.
