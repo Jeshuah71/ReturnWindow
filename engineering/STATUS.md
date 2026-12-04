@@ -1,11 +1,10 @@
 # Project Status
 
-Last updated: 2026-12-04 (TASK-008)
+Last updated: 2026-12-04 (TASK-009)
 
 ## Phase
 
-Phase 1 — Product specifications and application architecture approved.
-Application initialization is next.
+Phase 2 — First working application complete. TASK-009 passed independent review.
 
 ## Verified setup
 
@@ -62,14 +61,22 @@ Application initialization is next.
   [architecture](specifications/ARCHITECTURE.md) on 2026-12-04 and resolved the
   conditions. Browser experiments are deferred to implementation tasks. See the
   [closeout evidence](tasks/TASK-008.md#independent-approval-and-closeout).
+- [TASK-009](tasks/TASK-009.md) implements the local purchase dashboard, CRUD,
+  return and warranty tracking, search and filters. Independent review passed
+  with no blocking defects. The human reported 30 passing unit tests, 4 passing
+  browser tests, 40 passing harness tests, a passing type check, and a successful
+  production build. Full cross-browser and accessibility verification remain
+  open. See the [closeout evidence](tasks/TASK-009.md#independent-approval-and-closeout).
 
 ## Not yet implemented
 
 - No CI workflows or subagents.
-- No application code or external dependencies.
+- Receipt attachments, backup archives, calendar export and full offline PWA support.
 - Baseline token measurements (pending human-run benchmark captures).
 
 ## Next task
 
-TASK-009 — Application initialization. The task record is not yet created;
-dependency installation requires approval per ADR-002.
+TASK-010 — Receipt Management. The next feature in the approved sequence covers
+receipt validation and local attachment storage.
+
+Run the current application locally with `npm ci` and `npm run dev`.
