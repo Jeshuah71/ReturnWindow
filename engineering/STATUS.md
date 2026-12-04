@@ -1,10 +1,10 @@
 # Project Status
 
-Last updated: 2026-12-03 (TASK-006)
+Last updated: 2026-12-04 (TASK-007)
 
 ## Phase
 
-Phase 0 — Engineering foundation complete. No application code exists.
+Phase 1 — Product specifications approved (TASK-007 complete). Architecture specification next. No application code exists.
 
 ## Verified setup
 
@@ -47,14 +47,22 @@ Phase 0 — Engineering foundation complete. No application code exists.
   [task record](tasks/TASK-005.md) and [metrics guide](metrics/README.md).
 - TASK-006 is complete. Independent review returned **PASS** with no acceptance
   blockers. See the [closeout evidence](tasks/TASK-006.md#independent-approval-and-closeout).
+- TASK-007: the human approved product decisions OD-01 to OD-30 on 2026-12-03
+  and OD-31 to OD-32 on 2026-12-04; they are applied in [PRODUCT.md](specifications/PRODUCT.md) and
+  [REQUIREMENTS.md](specifications/REQUIREMENTS.md). Independent review findings
+  R-01 to R-11 and the two remaining specification
+  conflicts (future-date scope, imported calendar events) are corrected. The human
+  reported a focused independent re-review result of **PASS**; the product
+  specifications are approved. See the
+  [closeout evidence](tasks/TASK-007.md#independent-approval-and-closeout).
 
 ## Not yet implemented
 
-- Specifications: `PRODUCT.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md` are empty.
+- Specifications: `ARCHITECTURE.md` is empty.
 - No CI workflows or subagents.
 - No application code or external dependencies.
 - Baseline token measurements (pending human-run benchmark captures).
 
 ## Next task
 
-TASK-007 — Product Specification.
+TASK-008 — Application Architecture (task record not yet created).
