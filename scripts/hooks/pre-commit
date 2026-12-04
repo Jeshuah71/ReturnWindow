@@ -1,0 +1,6 @@
+#!/bin/sh
+# Git pre-commit hook: validates the staged tree. Inactive until a human runs
+# `git config core.hooksPath scripts/hooks` (see engineering/decisions/ADR-001.md).
+# The hook locates its script from its own path; no Git discovery uses the caller's
+# environment.
+exec node "$(dirname "$0")/validate-on-stop.mjs" pre-commit

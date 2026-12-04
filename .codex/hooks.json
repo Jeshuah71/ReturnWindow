@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(env -i HOME=\"$HOME\" PATH=\"$PATH\" git rev-parse --show-toplevel)/scripts/hooks/validate-on-stop.mjs\" stop",
+            "timeout": 60,
+            "statusMessage": "Validating harness"
+          }
+        ]
+      }
+    ]
+  }
+}

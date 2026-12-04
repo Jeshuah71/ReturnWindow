@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-03 (TASK-003)
+Last updated: 2026-12-03 (TASK-004)
 
 ## Phase
 
@@ -17,10 +17,12 @@ Phase 0 — Engineering foundation. No application code exists.
 - Shared `execute-task` skill at `.agents/skills/execute-task/SKILL.md`,
   linked from `.claude/skills/execute-task` (TASK-002).
 - Empty scaffold directories exist: `engineering/{contracts,metrics}`,
-  `scripts/hooks`, `.github/workflows`, `.claude/agents`,
-  `.codex`.
+  `.github/workflows` and `.claude/agents`.
 - Local harness validator and native Node.js tests are available under
   `scripts/validation/` (TASK-003).
+- Advisory Stop hooks for Claude Code (`.claude/settings.json`) and Codex
+  (`.codex/hooks.json`) and an inactive Git pre-commit hook share
+  `scripts/hooks/validate-on-stop.mjs` ([ADR-001](decisions/ADR-001.md), TASK-004).
 
 ## Review state
 
@@ -29,14 +31,18 @@ Phase 0 — Engineering foundation. No application code exists.
   awaiting independent re-review.
 - TASK-003: Claude Code independently re-reviewed the corrections and returned
   **APPROVE**.
+- TASK-004 is complete. Independent review found no remaining blocking code
+  defects and all 28 automated tests passed. Live Stop-hook execution was verified
+  in Claude Code and Codex. The human approved ADR-001, including its limitations.
+  Repository Git hook activation (`core.hooksPath`) awaits separate human approval.
 
 ## Not yet implemented
 
 - Specifications: `PRODUCT.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md` are empty.
-- No hooks, CI workflows or subagents.
+- No CI workflows or subagents. Git hooks are not activated.
 - No application code or external dependencies.
 - `README.md` is empty and untracked.
 
 ## Next task
 
-TASK-004 — Hooks and Permissions.
+TASK-005.
