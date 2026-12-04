@@ -1,10 +1,11 @@
 # Project Status
 
-Last updated: 2026-12-04 (TASK-007)
+Last updated: 2026-12-04 (TASK-008)
 
 ## Phase
 
-Phase 1 — Product specifications approved (TASK-007 complete). Architecture specification next. No application code exists.
+Phase 1 — Product specifications and application architecture approved.
+Application initialization is next.
 
 ## Verified setup
 
@@ -55,14 +56,20 @@ Phase 1 — Product specifications approved (TASK-007 complete). Architecture sp
   reported a focused independent re-review result of **PASS**; the product
   specifications are approved. See the
   [closeout evidence](tasks/TASK-007.md#independent-approval-and-closeout).
+- TASK-008 is complete. Independent review returned **PASS with conditions**
+  and no architecture blockers; complete harness suite 40/40 passed. The human
+  approved [ADR-002](decisions/ADR-002.md) and the
+  [architecture](specifications/ARCHITECTURE.md) on 2026-12-04 and resolved the
+  conditions. Browser experiments are deferred to implementation tasks. See the
+  [closeout evidence](tasks/TASK-008.md#independent-approval-and-closeout).
 
 ## Not yet implemented
 
-- Specifications: `ARCHITECTURE.md` is empty.
 - No CI workflows or subagents.
 - No application code or external dependencies.
 - Baseline token measurements (pending human-run benchmark captures).
 
 ## Next task
 
-TASK-008 — Application Architecture (task record not yet created).
+TASK-009 — Application initialization. The task record is not yet created;
+dependency installation requires approval per ADR-002.
