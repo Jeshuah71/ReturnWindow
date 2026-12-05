@@ -8,6 +8,7 @@ import {
 } from '../../domain/purchases';
 import { PurchaseConflict, type PurchaseDatabase, type PurchaseSnapshot } from '../../storage/purchases';
 import { downloadBlob } from '../../receipts/files';
+import { Backup } from '../backup/Backup';
 import { ReceiptsDialog } from '../receipts/Receipts';
 import { Modal, PurchaseForm } from './PurchaseForm';
 
@@ -297,6 +298,7 @@ export function Dashboard({ database }: { database: PurchaseDatabase }) {
               })}</ul>}
           </>}
         </section>
+        <Backup database={database} snapshot={snapshot} today={today} />
       </>}
       <footer>Purchases and receipts stay in this browser. Clearing site data removes them. ReturnWindow relies on browser and device security.</footer>
     </main>

@@ -1,11 +1,10 @@
 # Project Status
 
-Last updated: 2026-12-04 (TASK-011)
+Last updated: 2026-12-05 (TASK-012)
 
 ## Phase
 
-Phase 2 — First working application complete. TASK-011 calendar export is
-implemented and awaiting independent review and external calendar verification.
+Phase 2 — Backup and restore are implemented and independently reviewed (PASS).
 
 ## Verified setup
 
@@ -86,15 +85,22 @@ implemented and awaiting independent review and external calendar verification.
   Apple Calendar and Google Calendar remain pending manual verification. See the
   [review record](tasks/TASK-011.md#independent-review).
 
+- [TASK-012](tasks/TASK-012.md) implements versioned backup, atomic merge and
+  replace, and backup reminders. Independent review (Claude Code, 2026-12-05)
+  returned **PASS** with no blocking defects; reviewer reruns passed (49 unit,
+  20 Chromium, 40 harness tests, type check, build). Safari, Firefox and Edge,
+  assistive technology and numeric peak memory remain unverified. See the
+  [review record](tasks/TASK-012.md#independent-review).
+
 ## Not yet implemented
 
 - No CI workflows or subagents.
-- Backup archives and full offline PWA support.
+- Full offline PWA support.
 - Baseline token measurements (pending human-run benchmark captures).
 
 ## Next task
 
-TASK-012 — Backup and Restore. Manual CAL-05 verification of single and bulk
-imports in Apple Calendar and Google Calendar remains pending for TASK-011.
+TASK-013 — Offline PWA. Manual CAL-05 verification in Apple Calendar and
+Google Calendar and TASK-012 cross-browser checks remain pending.
 
 Run the current application locally with `npm ci` and `npm run dev`.

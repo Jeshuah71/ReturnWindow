@@ -3,8 +3,12 @@ import type { Purchase, PurchaseFields } from '../domain/purchases';
 import { maxReceiptsPerPurchase, type PreparedReceipt } from '../receipts/files';
 
 export type Receipt = PreparedReceipt & { id: string; purchaseId: string };
-type Settings = { id: 'library'; mutationToken: string; firstPurchaseDate?: string };
-export type PurchaseSnapshot = { purchases: Purchase[]; mutationToken?: string };
+type Settings = { id: 'library'; mutationToken: string; firstPurchaseDate?: string; lastBackupDate?: string };
+export type PurchaseSnapshot = {
+  purchases: Purchase[]; mutationToken?: string; firstPurchaseDate?: string; lastBackupDate?: string;
+};
+export type BackupLibrary = { purchases: Purchase[]; receipts: Receipt[] };
+
 
 export class PurchaseConflict extends Error {
   constructor() {
@@ -32,7 +36,53 @@ export class PurchaseDatabase extends Dexie {
     return this.transaction('r', this.purchases, this.settings, async () => {
       const purchases = await this.purchases.toArray();
       const settings = await this.settings.get('library');
-      return { purchases, mutationToken: settings?.mutationToken };
+      return { ...settings, purchases };
+    });
+  }
+
+  backupSnapshot(): Promise<BackupLibrary & { mutationToken?: string }> {
+    return this.transaction('r', this.purchases, this.receipts, this.settings, async () => ({
+      purchases: await this.purchases.toArray(),
+      receipts: await this.receipts.toArray(),
+      mutationToken: (await this.settings.get('library'))?.mutationToken,
+    }));
+  }
+
+  markBackupExport(today: string): Promise<void> {
+    return this.transaction('rw', this.settings, async () => {
+      const settings = await this.settings.get('library');
+      await this.settings.put({ id: 'library', mutationToken: settings?.mutationToken ?? crypto.randomUUID(),
+        firstPurchaseDate: settings?.firstPurchaseDate, lastBackupDate: today });
+    });
+  }
+
+  restoreBackup(writes: BackupLibrary & { replace: boolean }, expectedToken: string | undefined,
+    today: string, signal: AbortSignal): Promise<void> {
+    return this.transaction('rw', this.purchases, this.receipts, this.settings, async transaction => {
+      signal.throwIfAborted();
+      const abort = () => transaction.abort();
+      signal.addEventListener('abort', abort, { once: true });
+      transaction.on('complete', () => signal.removeEventListener('abort', abort));
+      transaction.on('abort', () => signal.removeEventListener('abort', abort));
+      const settings = await this.settings.get('library');
+      if (settings?.mutationToken !== expectedToken) throw new PurchaseConflict();
+      const ids = new Set(writes.purchases.map(purchase => purchase.id));
+      if (ids.size !== writes.purchases.length || writes.receipts.some(receipt => !ids.has(receipt.purchaseId))) {
+        throw new Error('Invalid purchase or receipt ownership in the restore plan.');
+      }
+      if (!writes.replace && !writes.purchases.length) return;
+      if (writes.replace) {
+        await this.receipts.clear();
+        await this.purchases.clear();
+      } else {
+        await this.receipts.where('purchaseId').anyOf(writes.purchases.map(purchase => purchase.id)).delete();
+      }
+      await this.purchases.bulkPut(writes.purchases);
+      await this.receipts.bulkAdd(writes.receipts);
+      const nonempty = await this.purchases.count();
+      const first = writes.replace ? today : settings?.firstPurchaseDate ?? today;
+      await this.recordMutation(nonempty ? first : undefined);
+      signal.throwIfAborted();
     });
   }
 
@@ -102,6 +152,7 @@ export class PurchaseDatabase extends Dexie {
   }
 
   private async recordMutation(firstPurchaseDate?: string): Promise<void> {
-    await this.settings.put({ id: 'library', firstPurchaseDate, mutationToken: crypto.randomUUID() });
+    const settings = await this.settings.get('library');
+    await this.settings.put({ ...settings, id: 'library', firstPurchaseDate, mutationToken: crypto.randomUUID() });
   }
 }
