@@ -1,7 +1,8 @@
 # ReturnWindow — MVP Requirements
 
 Status — Decisions OD-01 to OD-30 **approved by the human on 2026-12-03**;
-OD-31 and OD-32 on 2026-12-04.
+OD-31 to OD-33 on 2026-12-04 (OD-33: human-approved PDF scope change,
+[ADR-003](../decisions/ADR-003.md), revising RCT-02 and EC-11).
 Requirements **approved** 2026-12-04: focused independent re-review returned
 **PASS** (TASK-007).
 Context, scope and the approved decisions (OD-xx) are in [PRODUCT.md](PRODUCT.md).
@@ -56,7 +57,7 @@ Context, scope and the approved decisions (OD-xx) are in [PRODUCT.md](PRODUCT.md
 | ID | Requirement | Acceptance criteria |
 | --- | --- | --- |
 | RCT-01 | Attach receipts from the camera or file picker, stored on the device only. | An accepted file is retrievable byte-for-byte after restart. No network request carries receipt content. |
-| RCT-02 | View and download a stored receipt. | Images display in-app; PDFs open or download; the original filename and type are preserved. |
+| RCT-02 | View and download a stored receipt. | Images display in-app; PDFs are download-only and never opened or embedded in-app (OD-33); the original filename, type and bytes are preserved. |
 | RCT-03 | Remove a single receipt. | After confirmation the receipt is no longer retrievable; the purchase remains. |
 | RCT-04 | Enforce receipt limits (OD-08). | Accepted types are JPEG, PNG, WebP and PDF, identified by file content, not extension alone. A file over 10 MB (10,485,760 bytes), of another type (including HEIC), or beyond the fifth receipt on a purchase is refused with a message naming the limit; existing data is unchanged. |
 
@@ -172,7 +173,7 @@ end date 2027-06-30 → end date 2027-06-30.
 | EC-08 | Browser storage cleared or evicted. | Covered by disclosure and backup reminders. | PRIV-03, PRIV-04 |
 | EC-09 | Same archive imported twice by merge. | Second import adds nothing and creates no duplicates; identical records are counted as skipped, and records kept local in the first import may be listed and counted as conflicts again; local data is unchanged. | DATA-02, DATA-06 |
 | EC-10 | Duplicate-looking purchases entered manually. | Allowed; no automatic merging. | PUR-01 |
-| EC-11 | Receipt with misleading extension, HEIC or corrupt content. | Refused or shown as an unreadable file; never executed. | RCT-04 |
+| EC-11 | Receipt with misleading extension, HEIC or corrupt content. | Type is identified by content signature; unsupported types are refused. Images that fail to decode are shown as unreadable. A PDF without a versioned `%PDF-d.d` header or a final `%%EOF` marker is refused as incomplete; any other PDF is accepted as an opaque attachment, stored unchanged and offered for download only. The user is told PDF readability, structural integrity and safety are not fully verified (OD-33). Receipt content is never executed. | RCT-02, RCT-04 |
 | EC-12 | Very long text or non-Latin characters in fields. | Stored and searched correctly; layout does not overflow. | VIEW-03, NFR-01 |
 | EC-13 | Same item name with different currencies. | Shown separately; never summed or converted. | PUR-05, VIEW-04 |
 | EC-14 | Price entered without a currency. | Saving blocked until a currency is selected. | PUR-04 |

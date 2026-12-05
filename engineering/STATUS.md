@@ -1,10 +1,10 @@
 # Project Status
 
-Last updated: 2026-12-04 (TASK-009)
+Last updated: 2026-12-04 (TASK-010)
 
 ## Phase
 
-Phase 2 — First working application complete. TASK-009 passed independent review.
+Phase 2 — First working application complete. TASK-010 receipt management complete; TASK-011 calendar reminders next.
 
 ## Verified setup
 
@@ -67,16 +67,26 @@ Phase 2 — First working application complete. TASK-009 passed independent revi
   browser tests, 40 passing harness tests, a passing type check, and a successful
   production build. Full cross-browser and accessibility verification remain
   open. See the [closeout evidence](tasks/TASK-009.md#independent-approval-and-closeout).
+- [TASK-010](tasks/TASK-010.md) implements receipt attach, preview, download and
+  removal. The human approved OD-33 ([ADR-003](decisions/ADR-003.md)): PDFs are
+  opaque, download-only attachments with bounded signature checks. Final
+  independent review (Claude Code, 2026-12-04) returned **APPROVE** with no
+  blocking defects. Validation passed: 44 unit and 9 Chromium browser tests,
+  type check, build, harness validator, complete harness suite 40/40 and
+  `git diff --check`. Not committed. Real bounded
+  quota (NFR-11), Safari, Firefox and Edge, real-device camera capture, CSP and
+  the accessibility audit remain unverified. See the
+  [closeout evidence](tasks/TASK-010.md#independent-approval-and-closeout).
 
 ## Not yet implemented
 
 - No CI workflows or subagents.
-- Receipt attachments, backup archives, calendar export and full offline PWA support.
+- Calendar export, backup archives and full offline PWA support.
 - Baseline token measurements (pending human-run benchmark captures).
 
 ## Next task
 
-TASK-010 — Receipt Management. The next feature in the approved sequence covers
-receipt validation and local attachment storage.
+TASK-011 — Calendar Reminders (calendar export, CAL requirements). No task
+record exists yet; it requires human assignment.
 
 Run the current application locally with `npm ci` and `npm run dev`.

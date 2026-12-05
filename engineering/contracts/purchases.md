@@ -15,8 +15,9 @@
   returns a sorted array.
 - [Dexie adapter](../../src/storage/purchases.ts) opens the origin-local
   `returnwindow` database at schema version 1. Its `purchases`, `receipts`
-  and `settings` stores follow the approved keys. The receipt store supports
-  cascade deletion and is otherwise dormant in this slice.
+  and `settings` stores follow the approved keys. `remove` cascades to the
+  purchase's receipts in the same transaction; receipt operations are in the
+  [receipt contract](receipts.md).
 - Callers pass validated fields. `snapshot` reads committed purchases and
   the library mutation token in one transaction and can be observed with
   Dexie `liveQuery`. `add` generates a UUID and saves Open status with a

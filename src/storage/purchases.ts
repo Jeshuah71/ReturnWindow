@@ -1,7 +1,8 @@
 import Dexie, { type Table } from 'dexie';
 import type { Purchase, PurchaseFields } from '../domain/purchases';
+import { maxReceiptsPerPurchase, type PreparedReceipt } from '../receipts/files';
 
-type ReceiptReference = { id: string; purchaseId: string };
+export type Receipt = PreparedReceipt & { id: string; purchaseId: string };
 type Settings = { id: 'library'; mutationToken: string; firstPurchaseDate?: string };
 export type PurchaseSnapshot = { purchases: Purchase[]; mutationToken?: string };
 
@@ -11,9 +12,15 @@ export class PurchaseConflict extends Error {
   }
 }
 
+export class ReceiptLimitReached extends Error {
+  constructor() {
+    super(`This purchase already has ${maxReceiptsPerPurchase} receipts, the maximum. Remove one to add another.`);
+  }
+}
+
 export class PurchaseDatabase extends Dexie {
   private purchases!: Table<Purchase, string>;
-  private receipts!: Table<ReceiptReference, string>;
+  private receipts!: Table<Receipt, string>;
   private settings!: Table<Settings, 'library'>;
 
   constructor(name = 'returnwindow') {
@@ -53,6 +60,36 @@ export class PurchaseDatabase extends Dexie {
       await this.receipts.where('purchaseId').equals(id).delete();
       await this.purchases.delete(id);
       await this.recordMutation(await this.purchases.count() ? settings?.firstPurchaseDate : undefined);
+    });
+  }
+
+  /** Loads one purchase's receipts, including Blob handles, ordered by filename then ID. */
+  async listReceipts(purchaseId: string): Promise<Receipt[]> {
+    const receipts = await this.receipts.where('purchaseId').equals(purchaseId).toArray();
+    return receipts.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+  }
+
+  /** Adds a validated receipt, enforcing purchase existence and the receipt limit in the write transaction. */
+  async attachReceipt(purchaseId: string, receipt: PreparedReceipt): Promise<string> {
+    const id = crypto.randomUUID();
+    await this.transaction('rw', this.purchases, this.receipts, this.settings, async () => {
+      const settings = await this.settings.get('library');
+      if (!await this.purchases.get(purchaseId)) throw new PurchaseConflict();
+      if (await this.receipts.where('purchaseId').equals(purchaseId).count() >= maxReceiptsPerPurchase) {
+        throw new ReceiptLimitReached();
+      }
+      await this.receipts.add({ ...receipt, id, purchaseId });
+      await this.recordMutation(settings?.firstPurchaseDate);
+    });
+    return id;
+  }
+
+  removeReceipt(id: string): Promise<void> {
+    return this.transaction('rw', this.receipts, this.settings, async () => {
+      const settings = await this.settings.get('library');
+      if (!await this.receipts.get(id)) throw new PurchaseConflict();
+      await this.receipts.delete(id);
+      await this.recordMutation(settings?.firstPurchaseDate);
     });
   }
 

@@ -6,9 +6,10 @@ import {
   type Filters, type Purchase, type PurchaseFields, type PurchaseView, type Sort,
 } from '../../domain/purchases';
 import { PurchaseConflict, type PurchaseDatabase, type PurchaseSnapshot } from '../../storage/purchases';
+import { ReceiptsDialog } from '../receipts/Receipts';
 import { Modal, PurchaseForm } from './PurchaseForm';
 
-type Editor = { mode: 'add' } | { mode: 'edit' | 'delete'; purchase: Purchase; token?: string };
+type Editor = { mode: 'add' } | { mode: 'edit' | 'delete' | 'receipts'; purchase: Purchase; token?: string };
 
 function useToday() {
   const [today, setToday] = useState(localToday);
@@ -101,7 +102,7 @@ export function Dashboard({ database }: { database: PurchaseDatabase }) {
     };
   }, [database, reload]);
 
-  function openEditor(mode: 'edit' | 'delete', purchase: Purchase, trigger: HTMLButtonElement) {
+  function openEditor(mode: 'edit' | 'delete' | 'receipts', purchase: Purchase, trigger: HTMLButtonElement) {
     opener.current = trigger;
     setNotice('');
     setDeleteError('');
@@ -257,6 +258,8 @@ export function Dashboard({ database }: { database: PurchaseDatabase }) {
                     {!row.warrantyEnd && !row.warrantyStatus && <span>—</span>}
                   </div>
                   <div className="row-actions">
+                    <button className="secondary" aria-label={`Receipts for ${purchase.name}`}
+                      onClick={event => openEditor('receipts', purchase, event.currentTarget)}>Receipts</button>
                     <button className="secondary" aria-label={`Edit ${purchase.name}`} onClick={event => edit(purchase, event.currentTarget)}>Edit</button>
                     <button className="text-button danger-text" aria-label={`Delete ${purchase.name}`}
                       onClick={event => openEditor('delete', purchase, event.currentTarget)}>Delete</button>
@@ -266,17 +269,18 @@ export function Dashboard({ database }: { database: PurchaseDatabase }) {
           </>}
         </section>
       </>}
-      <footer>Purchases stay in this browser. Clearing site data removes them. ReturnWindow relies on browser and device security.</footer>
+      <footer>Purchases and receipts stay in this browser. Clearing site data removes them. ReturnWindow relies on browser and device security.</footer>
     </main>
-    {editor && editor.mode !== 'delete' && <PurchaseForm purchase={editor.mode === 'edit' ? editor.purchase : undefined}
+    {(editor?.mode === 'add' || editor?.mode === 'edit') && <PurchaseForm purchase={editor.mode === 'edit' ? editor.purchase : undefined}
       today={today} onSave={save} onDismiss={closeEditor} />}
     {editor?.mode === 'delete' && <Modal title="Delete purchase?" busy={deleteBusy} onDismiss={closeEditor}>
-      <p><strong>{editor.purchase.name}</strong> will be permanently removed.</p>
+      <p><strong>{editor.purchase.name}</strong> and its receipts will be permanently removed.</p>
       <p role="alert" className="error">{deleteError}</p>
       <div className="actions">
         <button autoFocus className="secondary" disabled={deleteBusy} onClick={() => closeEditor()}>Cancel</button>
         <button className="danger" disabled={deleteBusy} onClick={remove}>{deleteBusy ? 'Deleting…' : 'Delete purchase'}</button>
       </div>
     </Modal>}
+    {editor?.mode === 'receipts' && <ReceiptsDialog database={database} purchase={editor.purchase} onDismiss={closeEditor} />}
   </>;
 }

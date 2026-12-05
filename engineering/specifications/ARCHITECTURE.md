@@ -64,8 +64,10 @@ explicit validation/conversion. [Dexie versioning](https://dexie.org/docs/Tutori
 
 Use a camera-capable file input and a regular picker. Check bytes and file
 signatures for JPEG, PNG, WebP and PDF, reject unsupported types and enforce
-10,485,760 bytes per receipt. Signatures establish type, with decode errors
-shown as unreadable. Preserve original bytes and filename. Images use temporary
+10,485,760 bytes per receipt. Signatures establish type, with image decode
+errors shown as unreadable. PDFs are opaque: a bounded header and end-marker
+check only, no parsing, rendering or structural validation, and a disclosure
+that readability and safety are not verified (OD-33, [ADR-003](../decisions/ADR-003.md)). Preserve original bytes and filename. Images use temporary
 Blob URLs in image elements. Offer PDF download with a safe filename and no
 embedded PDF frame. Revoke URLs when views close or downloads finish handoff,
 and discard transient references. Keep data out of localStorage and Cache Storage.

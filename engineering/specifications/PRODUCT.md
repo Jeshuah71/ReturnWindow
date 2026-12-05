@@ -2,7 +2,8 @@
 
 Status — Product decisions OD-01 to OD-30 **approved by the human on
 2026-12-03** and OD-31 to OD-32 on 2026-12-04 (OD-19 to OD-32 resolve
-independent review findings).
+independent review findings). OD-33 is a human-approved scope change on
+2026-12-04 ([ADR-003](../decisions/ADR-003.md)).
 Specification **approved** 2026-12-04: focused independent re-review returned
 **PASS** (TASK-007).
 Testable requirements live in [REQUIREMENTS.md](REQUIREMENTS.md).
@@ -90,7 +91,7 @@ theme; languages other than English.
 
 ## 6. Approved product decisions
 
-Approved by the human on 2026-12-03 (OD-31 and OD-32 on 2026-12-04). IDs are stable and cited by requirements.
+Approved by the human on 2026-12-03 (OD-31 to OD-33 on 2026-12-04). IDs are stable and cited by requirements.
 
 | ID | Topic | Decision |
 | --- | --- | --- |
@@ -126,3 +127,4 @@ Approved by the human on 2026-12-03 (OD-31 and OD-32 on 2026-12-04). IDs are sta
 | OD-30 | Export limits | Refines OD-10 and OD-20. Full backup exports must meet the import size, entry-count and format limits. An export exceeding them is aborted safely with an explanation; data and receipts are never silently omitted. Multi-archive backups are deferred. |
 | OD-31 | Future-date scope | Refines OD-03, OD-11 and OD-19. Future-date validation applies to manually created purchases and manual changes to a purchase date, judged against the device's current local date. Backup imports preserve otherwise valid stored calendar dates regardless of the importing device's current local date, for backup portability. |
 | OD-32 | Imported calendar events | Refines OD-09 and OD-26. ReturnWindow never automatically updates or removes calendar events previously imported into an external calendar. Re-exported events keep stable UIDs; whether an external calendar application updates or duplicates them depends on that application. |
+| OD-33 | PDF receipts | Refines OD-08. Human-approved scope change: ReturnWindow is a receipt manager, not a PDF validator. Accepted PDFs are opaque attachments, stored byte-for-byte and download-only. Only type, signature, size and count limits are enforced, and obviously invalid or incomplete PDF signatures are refused. The user is told that PDF readability, structural integrity and safety are not fully verified ([ADR-003](../decisions/ADR-003.md)). |
