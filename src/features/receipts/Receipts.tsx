@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import type { Purchase } from '../../domain/purchases';
 import { downloadBlob, formatSize, isImage, prepareReceipt, safeDownloadName } from '../../receipts/files';
 import { PurchaseConflict, ReceiptLimitReached, type PurchaseDatabase, type Receipt } from '../../storage/purchases';
+import { protectOperation } from '../../pwa/updates';
 import { Modal } from '../purchases/PurchaseForm';
 
 const accept = 'image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf';
@@ -84,19 +85,21 @@ export function ReceiptsDialog({ database, purchase, onDismiss }: {
     const refused: string[] = [];
     let added = 0;
     try {
-      for (const file of files) {
-        const prepared = await prepareReceipt(file);
-        if (!prepared.ok) {
-          refused.push(prepared.message);
-          continue;
+      await protectOperation(async () => {
+        for (const file of files) {
+          const prepared = await prepareReceipt(file);
+          if (!prepared.ok) {
+            refused.push(prepared.message);
+            continue;
+          }
+          try {
+            await database.attachReceipt(purchase.id, prepared.receipt);
+            added += 1;
+          } catch (error) {
+            refused.push(attachError(error, prepared.receipt.name));
+          }
         }
-        try {
-          await database.attachReceipt(purchase.id, prepared.receipt);
-          added += 1;
-        } catch (error) {
-          refused.push(attachError(error, prepared.receipt.name));
-        }
-      }
+      });
     } catch {
       refused.push('A receipt couldn’t be processed and wasn’t added. Try again, or choose another file.');
     } finally {
@@ -112,7 +115,8 @@ export function ReceiptsDialog({ database, purchase, onDismiss }: {
     setBusy(true);
     setErrors([]);
     try {
-      await database.removeReceipt(confirming.id);
+      const id = confirming.id;
+      await protectOperation(() => database.removeReceipt(id));
       if (previewId === confirming.id) setPreviewId(undefined);
       setNotice('Receipt removed.');
       setConfirming(undefined);

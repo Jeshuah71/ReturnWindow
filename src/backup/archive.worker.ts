@@ -1,3 +1,4 @@
+import '../pwa/validation';
 import { BlobReader, configure, ZipReader, ZipWriter, type FileEntry } from '@zip.js/zip.js';
 import { maxReceiptBytes, prepareReceipt } from '../receipts/files';
 import type { BackupLibrary, Receipt } from '../storage/purchases';

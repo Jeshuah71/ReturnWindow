@@ -1,10 +1,10 @@
 # Project Status
 
-Last updated: 2026-12-05 (TASK-012)
+Last updated: 2026-12-05 (TASK-013)
 
 ## Phase
 
-Phase 2 — Backup and restore are implemented and independently reviewed (PASS).
+Phase 2 — Offline PWA is implemented and independently reviewed (PASS).
 
 ## Verified setup
 
@@ -92,15 +92,23 @@ Phase 2 — Backup and restore are implemented and independently reviewed (PASS)
   assistive technology and numeric peak memory remain unverified. See the
   [review record](tasks/TASK-012.md#independent-review).
 
+- [TASK-013](tasks/TASK-013.md) adds install metadata, offline shell caching,
+  coordinated updates, storage disclosure and production CSP. Validation passed
+  with 49 unit, 22 Chromium and 40 harness tests, type checking and production
+  build. Independent review (Claude Code, 2026-12-05) returned **PASS** with no
+  blocking defects; reviewer reruns passed. Native installation, other browsers,
+  the no-Web-Locks fallback, persistence grants, eviction, device reboot and
+  deployed HTTP CSP remain unverified. See the
+  [review record](tasks/TASK-013.md#independent-review).
+
 ## Not yet implemented
 
 - No CI workflows or subagents.
-- Full offline PWA support.
 - Baseline token measurements (pending human-run benchmark captures).
 
 ## Next task
 
-TASK-013 — Offline PWA. Manual CAL-05 verification in Apple Calendar and
-Google Calendar and TASK-012 cross-browser checks remain pending.
+TASK-014 — UI Polish and Quality Assurance. TASK-013 native installation and
+cross-browser verification, and manual CAL-05 imports in Apple Calendar and Google Calendar remain pending.
 
 Run the current application locally with `npm ci` and `npm run dev`.

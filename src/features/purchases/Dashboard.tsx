@@ -8,6 +8,8 @@ import {
 } from '../../domain/purchases';
 import { PurchaseConflict, type PurchaseDatabase, type PurchaseSnapshot } from '../../storage/purchases';
 import { downloadBlob } from '../../receipts/files';
+import { PwaControls } from '../../pwa/Controls';
+import { protectOperation, type UpdateState } from '../../pwa/updates';
 import { Backup } from '../backup/Backup';
 import { ReceiptsDialog } from '../receipts/Receipts';
 import { Modal, PurchaseForm } from './PurchaseForm';
@@ -65,7 +67,7 @@ function ReminderGroup({ title, empty, rows, kind, edit }: {
   </section>;
 }
 
-export function Dashboard({ database }: { database: PurchaseDatabase }) {
+export function Dashboard({ database, update }: { database: PurchaseDatabase; update?: UpdateState }) {
   const today = useToday();
   const [snapshot, setSnapshot] = useState<PurchaseSnapshot>();
   const [loadError, setLoadError] = useState('');
@@ -152,8 +154,10 @@ export function Dashboard({ database }: { database: PurchaseDatabase }) {
   async function save(fields: PurchaseFields) {
     if (!editor) return;
     try {
-      if (editor.mode === 'add') await database.add(fields, localToday());
-      else await database.update(editor.purchase.id, fields, editor.token);
+      await protectOperation(async () => {
+        if (editor.mode === 'add') await database.add(fields, localToday());
+        else await database.update(editor.purchase.id, fields, editor.token);
+      });
       closeEditor(editor.mode !== 'add' || opener.current === addButton.current);
       setNotice(editor.mode === 'add' ? 'Purchase added.' : 'Purchase updated.');
     } catch (error) {
@@ -167,7 +171,7 @@ export function Dashboard({ database }: { database: PurchaseDatabase }) {
     setDeleteBusy(true);
     setDeleteError('');
     try {
-      await database.remove(editor.purchase.id, editor.token);
+      await protectOperation(() => database.remove(editor.purchase.id, editor.token));
       closeEditor(false);
       setNotice('Purchase deleted.');
     } catch (error) {
@@ -210,6 +214,7 @@ export function Dashboard({ database }: { database: PurchaseDatabase }) {
           <span aria-hidden="true">＋ </span>Add purchase
         </button>
       </div>
+      <PwaControls update={update} />
       <div role="status" className="notice">{notice}</div>
       {loadError ? <section className="empty">
         <p className="error" role="alert">{loadError}</p>

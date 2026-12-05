@@ -5,6 +5,7 @@ import { previewRestore, resolveRestore, type Choice, type Mode } from '../../ba
 import { daysUntil, localToday } from '../../domain/dates';
 import { downloadBlob } from '../../receipts/files';
 import { PurchaseConflict, type PurchaseDatabase, type PurchaseSnapshot } from '../../storage/purchases';
+import { protectOperation } from '../../pwa/updates';
 import { Modal } from '../purchases/PurchaseForm';
 
 function isQuotaError(error: unknown): boolean {
@@ -63,7 +64,7 @@ export function Backup({ database, snapshot, today }: {
     setError('');
     setProgress(message);
     try {
-      await work(controller.signal);
+      await protectOperation(() => work(controller.signal));
     } catch (cause) {
       if (controller.signal.aborted) setError('Backup operation cancelled. Your library is unchanged.');
       else if (cause instanceof PurchaseConflict) {
