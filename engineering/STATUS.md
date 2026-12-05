@@ -1,10 +1,11 @@
 # Project Status
 
-Last updated: 2026-12-04 (TASK-010)
+Last updated: 2026-12-04 (TASK-011)
 
 ## Phase
 
-Phase 2 — First working application complete. TASK-010 receipt management complete; TASK-011 calendar reminders next.
+Phase 2 — First working application complete. TASK-011 calendar export is
+implemented and awaiting independent review and external calendar verification.
 
 ## Verified setup
 
@@ -77,16 +78,23 @@ Phase 2 — First working application complete. TASK-010 receipt management comp
   quota (NFR-11), Safari, Firefox and Edge, real-device camera capture, CSP and
   the accessibility audit remain unverified. See the
   [closeout evidence](tasks/TASK-010.md#independent-approval-and-closeout).
+- [TASK-011](tasks/TASK-011.md) implements individual and bulk iCalendar
+  downloads. Validation passed with 49 unit tests, 11 Chromium browser tests,
+  40 harness tests, the harness validator, type checking and production build.
+  Independent review (Claude Code, 2026-12-04) returned **PASS** with no
+  blocking defects; reviewer reruns of all checks passed. CAL-05 imports in
+  Apple Calendar and Google Calendar remain pending manual verification. See the
+  [review record](tasks/TASK-011.md#independent-review).
 
 ## Not yet implemented
 
 - No CI workflows or subagents.
-- Calendar export, backup archives and full offline PWA support.
+- Backup archives and full offline PWA support.
 - Baseline token measurements (pending human-run benchmark captures).
 
 ## Next task
 
-TASK-011 — Calendar Reminders (calendar export, CAL requirements). No task
-record exists yet; it requires human assignment.
+TASK-012 — Backup and Restore. Manual CAL-05 verification of single and bulk
+imports in Apple Calendar and Google Calendar remains pending for TASK-011.
 
 Run the current application locally with `npm ci` and `npm run dev`.

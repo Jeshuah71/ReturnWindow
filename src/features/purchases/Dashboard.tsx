@@ -1,11 +1,13 @@
 import { liveQuery } from 'dexie';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { serializeCalendar } from '../../calendar/ics';
 import { formatDate, localToday } from '../../domain/dates';
 import {
   emptyFilters, filterPurchases, formatPrice, purchaseStates, purchaseView, returnStates, sortOptions, warrantyStates,
   type Filters, type Purchase, type PurchaseFields, type PurchaseView, type Sort,
 } from '../../domain/purchases';
 import { PurchaseConflict, type PurchaseDatabase, type PurchaseSnapshot } from '../../storage/purchases';
+import { downloadBlob } from '../../receipts/files';
 import { ReceiptsDialog } from '../receipts/Receipts';
 import { Modal, PurchaseForm } from './PurchaseForm';
 
@@ -72,6 +74,7 @@ export function Dashboard({ database }: { database: PurchaseDatabase }) {
   const [sort, setSort] = useState<Sort>('Purchase date');
   const [ascending, setAscending] = useState(false);
   const [editor, setEditor] = useState<Editor>();
+  const [calendarExport, setCalendarExport] = useState<{ purchaseId?: string }>();
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [notice, setNotice] = useState('');
@@ -118,10 +121,31 @@ export function Dashboard({ database }: { database: PurchaseDatabase }) {
   function closeEditor(restoreOpener = true) {
     const trigger = opener.current;
     setEditor(undefined);
+    setCalendarExport(undefined);
     requestAnimationFrame(() => {
       if (restoreOpener && trigger?.isConnected) trigger.focus();
       else addButton.current?.focus();
     });
+  }
+
+  function openCalendarExport(trigger: HTMLButtonElement, purchaseId?: string) {
+    opener.current = trigger;
+    setNotice('');
+    setCalendarExport({ purchaseId });
+  }
+
+  function exportCalendar() {
+    if (!calendarExport || !snapshot || loadError) return;
+    const { purchaseId } = calendarExport;
+    const purchases = purchaseId ? snapshot.purchases.filter(purchase => purchase.id === purchaseId) : snapshot.purchases;
+    const now = new Date();
+    const content = serializeCalendar(purchases, localToday(now), now);
+    if (content) {
+      downloadBlob(new Blob([content], { type: 'text/calendar;charset=utf-8' }), 'returnwindow-reminders.ics');
+    } else {
+      setNotice('There are no eligible deadlines to export.');
+    }
+    closeEditor();
   }
 
   async function save(fields: PurchaseFields) {
@@ -197,7 +221,10 @@ export function Dashboard({ database }: { database: PurchaseDatabase }) {
         }}>Retry</button>}
       </section> : !snapshot ? <p role="status">Loading purchases…</p> : <>
         <section aria-labelledby="deadlines">
-          <h2 id="deadlines">Deadlines</h2>
+          <div className="library-head">
+            <h2 id="deadlines">Deadlines</h2>
+            <button className="secondary" onClick={event => openCalendarExport(event.currentTarget)}>Export all reminders</button>
+          </div>
           <div className="reminder-grid">
             <ReminderGroup title="Upcoming returns" empty="No upcoming returns." kind="return" edit={edit}
               rows={rows.filter(row => row.returnStatus && row.returnDays !== undefined && row.returnDays >= 0)} />
@@ -260,6 +287,8 @@ export function Dashboard({ database }: { database: PurchaseDatabase }) {
                   <div className="row-actions">
                     <button className="secondary" aria-label={`Receipts for ${purchase.name}`}
                       onClick={event => openEditor('receipts', purchase, event.currentTarget)}>Receipts</button>
+                    <button className="secondary" aria-label={`Export reminders for ${purchase.name}`}
+                      onClick={event => openCalendarExport(event.currentTarget, purchase.id)}>Export reminders</button>
                     <button className="secondary" aria-label={`Edit ${purchase.name}`} onClick={event => edit(purchase, event.currentTarget)}>Edit</button>
                     <button className="text-button danger-text" aria-label={`Delete ${purchase.name}`}
                       onClick={event => openEditor('delete', purchase, event.currentTarget)}>Delete</button>
@@ -282,5 +311,15 @@ export function Dashboard({ database }: { database: PurchaseDatabase }) {
       </div>
     </Modal>}
     {editor?.mode === 'receipts' && <ReceiptsDialog database={database} purchase={editor.purchase} onDismiss={closeEditor} />}
+    {calendarExport && <Modal title="Export calendar reminders?" busy={false} onDismiss={closeEditor}>
+      <p>The calendar file includes item and retailer names. Import it into the calendar of your choice.</p>
+      <p>Your calendar controls imported events and notifications. ReturnWindow never updates or removes imported
+        events when a purchase’s dates or status change or when a purchase is deleted. Re-importing the file
+        may update or duplicate events, depending on your calendar.</p>
+      <div className="actions">
+        <button autoFocus className="secondary" onClick={() => closeEditor()}>Cancel</button>
+        <button onClick={exportCalendar} disabled={Boolean(loadError)}>Download .ics</button>
+      </div>
+    </Modal>}
   </>;
 }
