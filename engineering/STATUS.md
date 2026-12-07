@@ -1,10 +1,10 @@
 # Project Status
 
-Last updated: 2026-12-05 (TASK-014)
+Last updated: 2026-12-07 (TASK-015)
 
 ## Phase
 
-Phase 2 — UI polish and quality assurance passed independent review.
+Phase 3 — Ready for initial deployment (local readiness only). Independent release and favicon follow-up reviews returned PASS; production verification is pending.
 
 ## Verified setup
 
@@ -16,8 +16,8 @@ Phase 2 — UI polish and quality assurance passed independent review.
 - Task, handoff and architecture decision templates are in place.
 - Shared `execute-task` skill at `.agents/skills/execute-task/SKILL.md`,
   linked from `.claude/skills/execute-task` (TASK-002).
-- Empty scaffold directories exist: `engineering/contracts`,
-  `.github/workflows` and `.claude/agents`.
+- GitHub Actions CI and Netlify build settings are prepared in the repository.
+  Remote CI and hosting have yet to be verified.
 - Local harness validator and native Node.js tests are available under
   `scripts/validation/` (TASK-003).
 - Advisory Stop hooks for Claude Code (`.claude/settings.json`) and Codex
@@ -109,15 +109,29 @@ Phase 2 — UI polish and quality assurance passed independent review.
   pending manual verification. See the
   [review record](tasks/TASK-014.md#independent-review).
 
+- [TASK-015](tasks/TASK-015.md) prepares the first release and records local
+  desktop and mobile production verification using Playwright Chromium.
+  Final independent release review (Claude Code, 2026-12-07) returned **PASS**
+  for local deployment readiness with no blockers; reviewer reruns passed (49 unit,
+  25 Chromium and 40 harness tests, type check, build). GitHub Actions execution,
+  Netlify build and live headers, and every open item in the
+  [release checklist](RELEASE.md) remain unverified. See the
+  [review record](tasks/TASK-015.md#independent-release-review). The favicon
+  and Playwright MCP follow-up review also returned **PASS**, on the condition
+  that the untracked `.playwright-mcp/` output is deleted or ignored before
+  commit. See the
+  [follow-up record](tasks/TASK-015.md#independent-follow-up-review-favicon-and-playwright-mcp-evidence).
+
 ## Not yet implemented
 
-- No CI workflows or subagents.
 - Baseline token measurements (pending human-run benchmark captures).
 
 ## Next task
 
-TASK-015 — Production Deployment.
-Remaining manual checks include native installation, stable browser and assistive
-technology verification, and CAL-05 imports in Apple Calendar and Google Calendar.
+ReturnWindow is ready for initial deployment. Once the human approves it: remove
+or ignore `.playwright-mcp/`, commit the candidate, review a
+successful GitHub Actions run, deploy to a Netlify preview origin and complete the
+hosting checks in the [release checklist](RELEASE.md). Browser, accessibility,
+install, storage and CAL-05 checks remain pending.
 
 Run the current application locally with `npm ci` and `npm run dev`.

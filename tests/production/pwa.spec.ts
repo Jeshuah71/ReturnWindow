@@ -52,6 +52,7 @@ test('precaches only application files and runs purchase, receipt, calendar and 
     expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([size, size]);
   }
   await open(page);
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/icon-192.png');
   const cdp = await context.newCDPSession(page);
   expect((await cdp.send('Page.getInstallabilityErrors')).installabilityErrors).toEqual([]);
   await cdp.detach();

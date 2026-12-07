@@ -68,3 +68,6 @@ temp/
 ._*
 .Spotlight-V100
 .Trashes
+
+# Playwright MCP local artifacts
+.playwright-mcp/

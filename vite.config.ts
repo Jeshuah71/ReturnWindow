@@ -15,6 +15,27 @@ const policy = [
   "form-action 'none'",
 ].join('; ');
 const header = policy + "; frame-ancestors 'none'";
+const securityHeaders = {
+  'Content-Security-Policy': header,
+  'Referrer-Policy': 'no-referrer',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Permissions-Policy': 'geolocation=(), microphone=()',
+};
+const revalidate = 'public, max-age=0, must-revalidate';
+const cacheRules = [
+  ['/', revalidate],
+  ['/index.html', revalidate],
+  ['/sw.js', revalidate],
+  ['/update-coordination.js', revalidate],
+  ['/manifest.webmanifest', revalidate],
+  ['/assets/*', 'public, max-age=31536000, immutable'],
+];
+const netlifyHeaders = [
+  '/*',
+  ...Object.entries(securityHeaders).map(([name, value]) => `  ${name}: ${value}`),
+  ...cacheRules.flatMap(([path, value]) => [path, `  Cache-Control: ${value}`]),
+].join('\n') + '\n';
 
 export default defineConfig({
   plugins: [
@@ -27,7 +48,7 @@ export default defineConfig({
         handler: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: policy }, injectTo: 'head-prepend' }],
       },
       generateBundle() {
-        this.emitFile({ type: 'asset', fileName: '_headers', source: `/*\n  Content-Security-Policy: ${header}\n` });
+        this.emitFile({ type: 'asset', fileName: '_headers', source: netlifyHeaders });
       },
     },
     VitePWA({
@@ -54,6 +75,6 @@ export default defineConfig({
       },
     }),
   ],
-  preview: { headers: { 'Content-Security-Policy': header } },
+  preview: { headers: securityHeaders },
   test: { include: ['src/**/*.test.ts'] },
 });
