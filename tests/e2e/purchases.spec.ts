@@ -149,3 +149,29 @@ test('refreshes committed purchases across tabs and updates deadlines at local m
   await expect(library.getByRole('listitem').getByText('Expired')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Expired returns' }).getByRole('button', { name: 'Desk lamp' })).toBeVisible();
 });
+
+test('section links support keyboard navigation and metrics track the full library', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/');
+  const metrics = page.locator('.overview-metrics');
+  await expect(metrics.locator('dd')).toHaveText(['0', '0', '0']);
+  await page.getByRole('button', { name: 'Add purchase', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Item name').fill('Test purchase');
+  await dialog.getByLabel('Return period (days)').fill('0');
+  await dialog.getByRole('button', { name: 'Save purchase' }).click();
+  await expect(metrics.locator('dd')).toHaveText(['1', '1', '0']);
+
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  for (const section of ['Purchases', 'Data & Storage', 'Overview']) {
+    const link = nav.getByRole('link', { name: section });
+    await link.focus();
+    await link.press('Enter');
+    await expect(page.getByRole('heading', { name: section, exact: true })).toBeFocused();
+  }
+
+  await page.getByLabel('Search purchases').fill('No matching name');
+  await expect(page.getByRole('heading', { name: 'No matching purchases' })).toBeVisible();
+  await expect(metrics.locator('dd')).toHaveText(['1', '1', '0']);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

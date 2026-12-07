@@ -188,10 +188,12 @@ test('shows a backup reminder at 30 calendar days and clears it only after succe
   await page.clock.setFixedTime(new Date(2026, 6, 1, 12));
   await page.reload();
   await expect(reminder).toBeVisible();
-  await page.getByRole('button', { name: 'Export backup' }).click();
+  const reminderAction = page.getByRole('button', { name: 'Back up now' });
+  await reminderAction.click();
   await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(reminderAction).toBeFocused();
   await expect(reminder).toBeVisible();
-  await page.getByRole('button', { name: 'Export backup' }).click();
+  await reminderAction.click();
   await page.getByRole('button', { name: 'Download backup ZIP' }).click();
   await expect(page.getByText('Backup download started.')).toBeVisible();
   await expect(reminder).toHaveCount(0);
@@ -290,4 +292,45 @@ test('real bounded Chromium quota rolls back merge and replace transactions', as
   }, { ...record, status: 'open' as const, returnStart: 'purchase' as const });
   expect(result.failures).toEqual([expect.stringContaining('QuotaExceededError'), expect.stringContaining('QuotaExceededError')]);
   expect(result.observations).toEqual(Array(2).fill({ snapshot: result.before, receipts: 0 }));
+});
+
+test('rejects a restore when another tab changes the library after preview', async ({ page, context }) => {
+  const dialog = await openRestore(page);
+  await selectArchive(page, await archive([record]));
+  const confirm = dialog.getByRole('button', { name: 'Confirm merge' });
+  await expect(confirm).toBeEnabled();
+
+  const other = await context.newPage();
+  await other.goto('/');
+  await add(other, 'Added after preview');
+  await confirm.click();
+
+  await expect(dialog.getByRole('alert')).toContainText('Your library changed since the preview.');
+  await expect(confirm).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('heading', { name: 'Added after preview' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: record.name })).toHaveCount(0);
+});
+
+test('backup export errors distinguish corrupt receipts from archive limits', async ({ page }) => {
+  const message = await page.evaluate(async () => {
+    const path = '/src/backup/archive.ts';
+    const { runArchive } = await import(path) as typeof import('../../src/backup/archive');
+    const receipt = {
+      id: '00000000-0000-4000-8000-000000000003',
+      purchaseId: '00000000-0000-4000-8000-000000000001',
+      name: 'receipt.pdf', type: 'application/pdf' as const, size: 20,
+      sha256: '0'.repeat(64), blob: new Blob(['corrupt']),
+    };
+    try {
+      await runArchive({
+        kind: 'export',
+        library: { purchases: [{ id: receipt.purchaseId, name: 'Fixture', purchaseDate: '2026-01-01', status: 'open', returnStart: 'purchase' }], receipts: [receipt] },
+      }, new AbortController().signal, () => {});
+      return '';
+    } catch (error) {
+      return (error as Error).message;
+    }
+  });
+  expect(message).toBe('A receipt has an incorrect size. Check your library and try again.');
 });

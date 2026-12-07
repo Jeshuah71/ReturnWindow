@@ -41,6 +41,7 @@ test('confirms individual and unfiltered bulk calendar downloads', async ({ page
   page.on('download', download => downloads.push(download.suggestedFilename()));
   await trigger.focus();
   await trigger.press('Enter');
+  await expect(dialog.getByText('Export reminders for Camera.')).toBeVisible();
   await expect(dialog.getByText(/includes item and retailer names/)).toBeVisible();
   await expect(dialog.getByText(/Your calendar controls imported events and notifications/)).toContainText(
     'ReturnWindow never updates or removes imported events when a purchase’s dates or status change or when a purchase is deleted',

@@ -1,4 +1,5 @@
 import Dexie from 'dexie';
+import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { runArchive } from '../../backup/archive';
 import { previewRestore, resolveRestore, type Choice, type Mode } from '../../backup/plan';
@@ -17,8 +18,8 @@ function isQuotaError(error: unknown): boolean {
 
 type Preview = ReturnType<typeof previewRestore> & { token?: string };
 
-export function Backup({ database, snapshot, today }: {
-  database: PurchaseDatabase; snapshot: PurchaseSnapshot; today: string;
+export function Backup({ database, snapshot, today, reminderTarget }: {
+  database: PurchaseDatabase; snapshot: PurchaseSnapshot; today: string; reminderTarget: HTMLElement | null;
 }) {
   const [dialog, setDialog] = useState<'export' | 'import'>();
   const [preview, setPreview] = useState<Preview>();
@@ -133,13 +134,17 @@ export function Backup({ database, snapshot, today }: {
 
   return <section className="library" aria-labelledby="backup-heading">
     <div className="library-head">
-      <h2 id="backup-heading">Backup and restore</h2>
+      <div><h3 id="backup-heading">Backup and restore</h3>
+        <p className="hint">Save a ZIP copy of your purchases and receipts, or restore a saved copy.</p></div>
       <div className="row-actions">
         <button ref={exportAction} className="secondary" onClick={event => open('export', event.currentTarget)}>Export backup</button>
         <button className="secondary" onClick={event => open('import', event.currentTarget)}>Restore backup</button>
       </div>
     </div>
-    {remind && <p className="hint">It’s time to back up your purchases and receipts.</p>}
+    {remind && reminderTarget && createPortal(
+      <div className="callout"><span>It’s time to back up your purchases and receipts.</span>
+        <button className="secondary" onClick={event => open('export', event.currentTarget)}>Back up now</button>
+      </div>, reminderTarget)}
     <div role="status" className="notice">{notice}</div>
     {dialog && <Modal title={dialog === 'export' ? 'Export backup?' : 'Restore backup'} busy={false} onDismiss={close}>
       {dialog === 'export' ? <p>The ZIP contains all your purchases, personal data and receipts. It is unencrypted.

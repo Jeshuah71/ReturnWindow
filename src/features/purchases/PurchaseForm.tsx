@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { currencyCodes } from '../../domain/currencies';
 import { localToday } from '../../domain/dates';
 import {
@@ -9,6 +9,7 @@ import {
 export function Modal({ title, busy, onDismiss, children }: {
   title: string; busy: boolean; onDismiss: () => void; children: ReactNode;
 }) {
+  const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current;
@@ -17,11 +18,11 @@ export function Modal({ title, busy, onDismiss, children }: {
   }, []);
 
   return (
-    <dialog ref={dialog} aria-labelledby="dialog-title" onCancel={event => {
+    <dialog ref={dialog} aria-labelledby={titleId} onCancel={event => {
       event.preventDefault();
       if (!busy) onDismiss();
     }}>
-      <h2 id="dialog-title">{title}</h2>
+      <h2 id={titleId}>{title}</h2>
       {children}
     </dialog>
   );
@@ -78,7 +79,7 @@ export function PurchaseForm({ purchase, today, onSave, onDismiss }: {
   }
 
   return <Modal title={purchase ? 'Edit purchase' : 'Add purchase'} busy={busy} onDismiss={onDismiss}>
-    <form ref={form} noValidate onSubmit={submit}>
+    <form className="purchase-form" ref={form} noValidate onSubmit={submit}>
       <fieldset disabled={busy}>
         <legend>Purchase details</legend>
         <div className="form-grid">

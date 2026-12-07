@@ -190,7 +190,9 @@ self.onmessage = async ({ data }: MessageEvent<ArchiveJob>) => {
     send({ result: data.kind === 'import' ? await importArchive(data.file) : await exportArchive(data.library) });
   } catch (error) {
     if (data.kind === 'export') {
-      send({ error: `${error instanceof Error ? error.message : 'Could not create the backup.'} Split backups are unavailable.` });
+      const message = error instanceof Error ? error.message : 'Could not create the backup.';
+      const exceedsLimit = [compressedMessage, expandedMessage, entriesMessage].includes(message);
+      send({ error: exceedsLimit ? `${message} Split backups are unavailable.` : `${message} Check your library and try again.` });
     } else {
       send({ error: error instanceof ArchiveError ? error.message : 'The backup ZIP is corrupt, truncated, or unsupported.' });
     }
