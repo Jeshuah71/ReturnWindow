@@ -4,7 +4,7 @@ Last updated: 2026-12-07 (TASK-015)
 
 ## Phase
 
-Phase 3 — Ready for initial deployment (local readiness only). Independent release and favicon follow-up reviews returned PASS; production verification is pending.
+Complete for public portfolio demonstration. ReturnWindow is a non-commercial application and engineering case study. [Live demo](https://returnwindow.netlify.app/)
 
 ## Verified setup
 
@@ -113,25 +113,30 @@ Phase 3 — Ready for initial deployment (local readiness only). Independent rel
   desktop and mobile production verification using Playwright Chromium.
   Final independent release review (Claude Code, 2026-12-07) returned **PASS**
   for local deployment readiness with no blockers; reviewer reruns passed (49 unit,
-  25 Chromium and 40 harness tests, type check, build). GitHub Actions execution,
-  Netlify build and live headers, and every open item in the
-  [release checklist](RELEASE.md) remain unverified. See the
+  25 Chromium and 40 harness tests, type check, build). See the
   [review record](tasks/TASK-015.md#independent-release-review). The favicon
   and Playwright MCP follow-up review also returned **PASS**, on the condition
-  that the untracked `.playwright-mcp/` output is deleted or ignored before
-  commit. See the
+  that the generated `.playwright-mcp/` output is excluded. It is now
+  ignored. See the
   [follow-up record](tasks/TASK-015.md#independent-follow-up-review-favicon-and-playwright-mcp-evidence).
+- On 2026-12-07, live HTTPS and cache header checks and isolated Chromium
+  workflows passed on `https://returnwindow.netlify.app/`, including
+  offline reload, receipts, calendar exports and backup restoration.
+  Netlify's injected HUD produced four startup CSP errors and failed to
+  load offline. App workflows continued and no cross-origin requests were
+  observed. The owner accepted the HUD as a portfolio hosting limitation
+  with strict CSP in force. See the
+  [live verification evidence](tasks/TASK-015.md#live-production-verification).
 
 ## Not yet implemented
 
 - Baseline token measurements (pending human-run benchmark captures).
 
-## Next task
+## Remaining verification
 
-ReturnWindow is ready for initial deployment. Once the human approves it: remove
-or ignore `.playwright-mcp/`, commit the candidate, review a
-successful GitHub Actions run, deploy to a Netlify preview origin and complete the
-hosting checks in the [release checklist](RELEASE.md). Browser, accessibility,
-install, storage and CAL-05 checks remain pending.
+The deployed revision, CI result, Netlify build settings, hosted two-tab
+update, preview origin, cross-browser behavior, accessibility, installation,
+storage and CAL-05 remain open. Commercial production readiness and
+compliance are outside the portfolio closeout. [Release checklist](RELEASE.md)
 
 Run the current application locally with `npm ci` and `npm run dev`.

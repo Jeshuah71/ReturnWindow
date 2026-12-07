@@ -2,6 +2,8 @@
 
 ReturnWindow is a local-first web app for tracking purchases, receipts, return windows, and warranties. It runs in your browser and can reopen offline after the app finishes caching.
 
+ReturnWindow is a non-commercial portfolio application and engineering case study. [Open the live demo](https://returnwindow.netlify.app/)
+
 ## Screenshots
 
 Desktop dashboard and mobile layout with fictional purchases.

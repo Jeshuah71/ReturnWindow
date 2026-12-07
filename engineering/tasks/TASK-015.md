@@ -128,5 +128,75 @@ The review required excluding `.playwright-mcp/` (860 KiB of generated review
 output) from the commit. The directory is now ignored by the repository's
 `.gitignore`.
 
-Still unverified (production and manual): GitHub Actions execution, Netlify build
-and live headers, the HTTPS origin and all open items in the [release checklist](../RELEASE.md).
+At the time of this local review, GitHub Actions execution, the Netlify build,
+live headers, the HTTPS origin and manual checks were still pending.
+
+## Live production verification
+
+On 2026-12-07, Playwright MCP exercised the deployed HTTPS origin
+`https://returnwindow.netlify.app/` in isolated Chromium 159 contexts with
+fictional data. The earlier local reviews predate this run. The deployed Git
+revision, Netlify build settings, and GitHub Actions result were not verified.
+
+- **HTTPS and security.** curl received HTTP 301 from the HTTP URL to the
+  HTTPS origin and HTTP/2 200 from the HTTPS URL. Chromium reported TLS 1.3,
+  a certificate for `*.netlify.app`, a secure context, and an empty library
+  on first launch. The live CSP restricts scripts, styles, connections,
+  workers and manifests to self, allows self and Blob images, and denies
+  default sources, objects, base URLs, form actions and framing. Response
+  headers included `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+  `Referrer-Policy: no-referrer`, `Permissions-Policy: geolocation=(), microphone=()`
+  and HSTS with a one-year max age, subdomains and preload.
+- **Caching and offline.** curl confirmed `public,max-age=0,must-revalidate`
+  on `/`, `/index.html`, `/sw.js`, `/update-coordination.js` and
+  `/manifest.webmanifest`. The hashed JS `index-D6UFXlvo.js` and CSS
+  `index-JfOgn8B-.css` returned `public,max-age=31536000,immutable`.
+  The active `/sw.js` controlled the page. Cache Storage held seven app
+  entries: the shell, JS, CSS, archive worker, two icons and manifest.
+  With the context offline, reload returned 200 from the service worker.
+  Existing purchases persisted. Creating, editing, reloading and deleting
+  a fictional purchase, downloading a receipt and ICS, and exporting a
+  ZIP all succeeded offline.
+- **Purchase and data workflows.** Created two purchases, searched by
+  fictional retailer, edited the lamp warranty from 12 to 18 months, and
+  deleted the lamp. Its Dec 1, 2026 purchase plus 30 days yielded Dec 31,
+  2026, and the edited warranty ended Jun 1, 2028. Individual and bulk ICS
+  exports each contained two all-day events on those dates. Attached and
+  previewed a fictional 360×100 PNG. The ZIP export disclosed that it was
+  unencrypted. Merging it after deletion restored one purchase, skipped one
+  identical purchase, and reported zero replacements or conflicts. The
+  restored receipt download matched the 10,135-byte source.
+- **Keyboard, disclosures and layout.** Tab reached the skip link and Enter
+  focused main. Enter opened the purchase editor from its focused button,
+  initial focus landed on Item name, Tab advanced, and Escape restored focus
+  to Add purchase. The first-launch disclosure described local-only storage,
+  eviction risk and lack of app encryption. Dismissal persisted after reload
+  and the disclosure reopened from Data & Storage. Desktop (1440×1080) had
+  three overview metric columns and mobile (390×844 Chromium viewport) had
+  one. Neither overflowed horizontally and mobile section links reached
+  their anchors. Inspected local production captures
+  `.playwright-mcp/task015-production-desktop.png` (full page) and
+  `.playwright-mcp/task015-production-mobile.png` (viewport).
+- **Hosting limitation.** Netlify appended a same-origin
+  `/.netlify/scripts/hud?variant=public` script to the served HTML and added a
+  “Powered by Netlify” iframe. Fresh startup produced four console CSP
+  errors in `about:srcdoc` (two blocked inline style reports and two blocked
+  inline script reports), zero warnings and no uncaught page errors.
+  During offline reloads the uncached HUD script failed with
+  `net::ERR_INTERNET_DISCONNECTED`. App workflows continued. The fresh
+  startup and workflow network logs showed only same-origin HTTP requests
+  and local Blob URLs, with no observed cross-origin requests.
+
+### Portfolio release decision
+
+The owner accepted the Netlify HUD errors for the non-commercial public
+portfolio release. In the sampled run, CSP blocked the widget's inline
+script and style attempts, the app continued to work online and offline,
+and the network logs showed no cross-origin requests or purchase or receipt
+uploads. Strict CSP stays in force.
+
+TASK-015 is complete for portfolio demonstration. Commercial production
+readiness and compliance are outside this closeout. CI, deployed revision
+and Netlify build verification, the hosted two-tab update, cross-browser
+and accessibility checks, and the remaining manual checks stay open in the
+[release checklist](../RELEASE.md).
